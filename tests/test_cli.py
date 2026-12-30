@@ -392,6 +392,54 @@ def test_override(body: str, who: str, code: int, states: list[str], world: Worl
     assert [s["state"] for s in world.hub.statuses] == states
 
 
+def commit_change(world: World, path: str, text: str | None) -> None:
+    """Add a commit to the pull request that writes *path*, or deletes it."""
+    if text is None:
+        Path(path).unlink()
+    else:
+        Path(path).write_text(text)
+    git("add", "--all")
+    git("commit", "-qm", "more")
+    world.hub.pull["head"]["sha"] = git("rev-parse", "HEAD")
+
+
+def test_an_approved_workflow_needs_no_second_override(world: World) -> None:
+    # The target branch has this file, so deleting it is a change as well.
+    world.patch.setenv("GITHUB_WORKFLOW_REF", "o/r/REVIEW.md@refs/heads/main")
+    commit_change(world, "REVIEW.md", "changed")
+    world.push(report())
+    assert world.run("issue_comment", said("/override checked")) == 0
+    assert world.gate == ("success", "Overridden by dev: checked")
+    assert "A person has to check" not in world.body
+
+    for text in ("one", "two"):
+        commit_change(world, "other.txt", text)
+        world.push(report())
+        assert world.gate[0] == "success"
+
+    world.push(report(raw()), judge())
+    assert world.gate == ("failure", "1 finding blocks this merge")
+    state = decode_state(world.body)
+    assert state is not None
+    fixed = report(previous=[{"id": state.findings[0].id, "fixed": True}])
+
+    for text in ("changed again", None):
+        commit_change(world, "REVIEW.md", text)
+        world.push(fixed)
+        assert world.gate[0] == "failure"
+        assert "A person has to check" in world.body
+
+
+def test_an_override_does_not_approve_a_workflow_that_was_not_reviewed(world: World) -> None:
+    world.patch.setenv("GITHUB_WORKFLOW_REF", "o/r/src/tree.py@refs/heads/main")
+    world.push(report())
+    commit_change(world, "src/tree.py", "newer")
+    assert world.run("issue_comment", said("/override hurry")) == 0
+    assert world.gate[0] == "success"
+    world.push(report())
+    assert world.gate[0] == "failure"
+
+
 def test_rerun(world: World) -> None:
     box = said(f"{MARKER}\n- [x] {RERUN_MARKER} Run", action="edited", user={"login": BOT})
     assert world.run("issue_comment", box, report()) == 0

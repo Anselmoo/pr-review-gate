@@ -93,7 +93,7 @@ The answers have a fixed shape, given in [`findings.json`](src/pr_review_gate/sc
 
 ## Trust
 
-The model has no shell, no network tools and no GitHub token. It reads a copy of the files without `.git`, and no settings or hooks from the pull request are loaded. A pull request that changes the workflow of the review stays red until a person comments `/override`.
+The model has no shell, no network tools and no GitHub token. It reads a copy of the files without `.git`, and no settings or hooks from the pull request are loaded. A pull request that changes the workflow of the review stays red until a person comments `/override`. That holds for later commits too, until the workflow changes again.
 
 This protects against mistakes, not against someone with write access: GitHub runs the workflow as the pull request changes it, so an edited workflow can skip this action and set the status itself. If that matters to you, also require a code owner review for `.github/workflows/`.
 

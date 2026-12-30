@@ -175,12 +175,23 @@ def _examine(
         report, verdicts, source=source, previous=previous, models=models, cost=claude.spent
     )
     flags = (*automatic(changes, skip=settings.workflow), *result.flags)
-    return settings.published(replace(result, hold=_hold(settings, changes), flags=flags))
+    approved = previous.approved if previous else ""
+    result = replace(
+        result,
+        hold=_hold(settings, changes, approved),
+        workflow=changes.version(settings.workflow),
+        approved=approved,
+        flags=flags,
+    )
+    return settings.published(result)
 
 
-def _hold(settings: Settings, changes: Changes) -> str:
-    """Say why a person has to check these changes, or return nothing."""
-    if settings.workflow not in changes.files:
+def _hold(settings: Settings, changes: Changes, approved: str = "") -> str:
+    """Say why a person has to check these changes, or return nothing.
+
+    A version of the workflow that a person has *approved* needs no second look.
+    """
+    if changes.version(settings.workflow) in ("", approved):
         return ""
     return f"This changes {settings.workflow}, which runs this review. A person has to check it"
 

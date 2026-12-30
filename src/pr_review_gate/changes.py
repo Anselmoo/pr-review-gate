@@ -44,6 +44,12 @@ class Changes:
         files = tuple(name for name in names.split("\0") if name)
         return cls(base, head, files, _git(*plain, base, head))
 
+    def version(self, path: str) -> str:
+        """Identify the content of a changed *path*, or return nothing if it is unchanged."""
+        if path not in self.files:
+            return ""
+        return _git("ls-tree", "--full-tree", self.head, "--", path).strip() or "deleted"
+
     def write_files(self, folder: Path) -> None:
         """Write the files of the head commit to *folder*, and nothing else.
 

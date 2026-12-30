@@ -86,10 +86,18 @@ def settled(pr: PullRequest, ctx: Context, review: Review, verdict: Verdict, thr
 
 
 def override(pr: PullRequest, ctx: Context, actor: str, reason: str) -> bool:
-    """Turn the gate green for the current commit; return whether it was allowed."""
+    """Turn the gate green for the current commit; return whether it was allowed.
+
+    If a changed review workflow kept the gate red, later commits need no new override
+    until the workflow changes again. Findings of later commits still block.
+    """
     if not reason or not pr.can_write(actor):
         return False
-    pr.set_gate(
-        pr.data()["head"]["sha"], "success", f"Overridden by {actor}: {reason}", ctx.run_url
-    )
+    commit = pr.data()["head"]["sha"]
+    pr.set_gate(commit, "success", f"Overridden by {actor}: {reason}", ctx.run_url)
+    review = previous_review(pr)
+    # Without a review of this commit, nobody has seen its workflow in the summary.
+    if review and review.hold and review.commit == commit:
+        review = replace(review, hold="", approved=review.workflow)
+        pr.write_summary(summary_comment(review, ctx), pr.summary())
     return True

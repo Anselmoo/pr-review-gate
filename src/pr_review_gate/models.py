@@ -310,6 +310,10 @@ class Review:
     total_cost: float = 0.0
     hold: str = ""
     """Why a person has to check this pull request, whatever the findings say."""
+    workflow: str = ""
+    """The version of the review workflow in this commit, if the pull request changes it."""
+    approved: str = ""
+    """The version of it that a person has approved with an override."""
     flags: tuple[Flag, ...] = ()
     new: int = field(default=0, compare=False)
 
@@ -356,6 +360,8 @@ class Review:
             cost=float(costs[0]),
             total_cost=float(costs[1]),
             hold=_optional_text(raw, "hold"),
+            workflow=_optional_text(raw, "workflow"),
+            approved=_optional_text(raw, "approved"),
             flags=tuple(Flag.from_model(f) for f in objects({"flags": []} | raw, "flags")),
         )
 
