@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -70,11 +69,6 @@ def test_wrong_or_unverified_fix_is_not_offered(code: Source) -> None:
         result = review(code, raw(fix_code="new"), verdicts=verdicts)
         assert result.findings[0].fix_code == ""
     assert review(code, raw(fix_code="new")).findings[0].fix_code == "new"
-
-
-def test_hold_blocks_without_findings(code: Source) -> None:
-    held = replace(review(code, verdicts=[]), hold="Look at the workflow")
-    assert gate(held) == ("failure", "Look at the workflow")
 
 
 def test_duplicates_keep_the_most_severe(code: Source) -> None:

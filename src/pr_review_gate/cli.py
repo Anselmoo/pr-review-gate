@@ -37,8 +37,6 @@ def settings_from(env: Mapping[str, str]) -> Settings:
     show_cost = env["REVIEW_SHOW_COST"]
     if show_cost not in {"true", "false"}:
         raise ValueError("show_cost must be true or false")
-    # owner/repo/.github/workflows/review.yml@refs/heads/main
-    workflow = env.get("GITHUB_WORKFLOW_REF", "").partition("@")[0].split("/", 2)[-1]
     return Settings(
         model=env["REVIEW_MODEL"],
         verify_model=env["REVIEW_VERIFY_MODEL"],
@@ -47,7 +45,6 @@ def settings_from(env: Mapping[str, str]) -> Settings:
         budget=budget,
         effort=env["REVIEW_EFFORT"],
         skip_authors=tuple(a.strip() for a in env["REVIEW_SKIP_AUTHORS"].split(",") if a.strip()),
-        workflow=workflow,
         agents=parse_agents(env["REVIEW_AGENTS"]),
         show_cost=show_cost == "true",
     )

@@ -95,7 +95,6 @@ def world(hub: FakeGitHub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> W
         "GITHUB_REPOSITORY": "o/r",
         "GITHUB_TOKEN": "t",
         "GITHUB_RUN_ID": "1",
-        "GITHUB_WORKFLOW_REF": "o/r/.github/workflows/review.yml@refs/heads/main",
         "REVIEW_MODEL": "sonnet",
         "REVIEW_VERIFY_MODEL": "opus",
         "REVIEW_SECOND_MODEL": "second",
@@ -278,16 +277,6 @@ def test_agreement_on_a_fix_counts(world: World) -> None:
     done = report(previous=[{"id": state.findings[0].id, "fixed": True}])
     world.push(done, done)
     assert world.gate[0] == "success"
-
-
-def test_change_of_the_review_workflow_needs_a_person(world: World) -> None:
-    world.patch.setenv("GITHUB_WORKFLOW_REF", "o/r/src/tree.py@refs/heads/main")
-    assert world.push(report()) == 0
-    assert world.gate[0] == "failure"
-    assert "A person has to check" in world.body
-    world.hub.pull["user"] = {"login": "dependabot[bot]"}
-    assert world.push() == 0
-    assert world.gate[0] == "failure"
 
 
 def test_comment_links_the_prompts_of_the_running_version(world: World) -> None:

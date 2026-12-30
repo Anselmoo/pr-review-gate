@@ -21,15 +21,15 @@ def section(path: str, *lines: str) -> str:
     )
 
 
-def flags(*files: str, diff: str = "", skip: str = "") -> list[tuple[str, str, str]]:
-    return [(f.kind, f.path, f.note) for f in automatic(Changes("", SHA, files, diff), skip)]
+def flags(*files: str, diff: str = "") -> list[tuple[str, str, str]]:
+    return [(f.kind, f.path, f.note) for f in automatic(Changes("", SHA, files, diff))]
 
 
 def test_changed_automation() -> None:
     review, ci = ".github/workflows/review.yml", ".github/workflows/ci.yml"
-    assert flags("a.py", review, skip=review) == []
-    assert flags(review, ci, "sub/action.yml", skip=review) == [
-        ("automation", ci, f"`{ci}`, `sub/action.yml`")
+    assert flags("a.py") == []
+    assert flags(review, ci, "sub/action.yml") == [
+        ("automation", review, f"`{ci}`, `{review}`, `sub/action.yml`")
     ]
 
 

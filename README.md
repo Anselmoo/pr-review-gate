@@ -33,6 +33,8 @@ Rules for the reviewer go into `REVIEW.md` at the top of the repository. They ar
 
 To make the gate binding, require the status `review-gate` in the branch rules. Drafts and pull requests from forks are not reviewed.
 
+The workflow reviews a pull request once, when it is ready. After more pushes, tick "Run the review again" in the comment. If the gate is binding, GitHub waits for that, because a status belongs to one commit. To review every push instead, add `synchronize` to the `types` of `pull_request`.
+
 ### Models
 
 `model`, `verify_model` and `second_model` take any Claude model that Claude Code can use. These are the current ones, with API prices per million tokens:
@@ -74,7 +76,7 @@ The name is the file name without `.md` or `.agent.md`. After the colon come the
 - **Findings** carry a trigger, an effect, a proof and a fix. Their id depends on the code, not on the line number, so a finding is recognized after the next push.
 - **Rules** decide what blocks. A finding blocks only if a second model confirmed it and it names a concrete trigger and proof.
 - **Red flags** say where a person should look, such as a removed check or a change that the description does not mention. They are not defects and do not block. Changed workflows and new packages in `uv.lock`, `poetry.lock`, `Cargo.lock` and `package-lock.json` are recognized by fixed rules, without a model.
-- **Comments:** one summary that is updated on every push, and one comment at the code of each red or orange finding. The dot shows how much a finding matters, the colored badge what it is about.
+- **Comments:** one summary that every review updates, and one comment at the code of each red or orange finding. The dot shows how much a finding matters, the colored badge what it is about.
 - **Code previews:** the summary shows the affected code of each open finding, as a diff if there is an exact fix. At the code line, that fix is a suggestion that GitHub can commit. The code comes from git, not from the model.
 - **Gate:** the commit status `review-gate`. A run without a result reports `error` and never looks like a finding.
 - **Commands** for people with write access: `/override <reason>`, `/dispute <reason>` in reply to a finding, and a checkbox to run the review again. A dispute is checked by the verify model, which can withdraw, change or keep the finding.
@@ -93,7 +95,7 @@ The answers have a fixed shape, given in [`findings.json`](src/pr_review_gate/sc
 
 ## Trust
 
-The model has no shell, no network tools and no GitHub token. It reads a copy of the files without `.git`, and no settings or hooks from the pull request are loaded. A pull request that changes the workflow of the review stays red until a person comments `/override`.
+The model has no shell, no network tools and no GitHub token. It reads a copy of the files without `.git`, and no settings or hooks from the pull request are loaded. A pull request that changes a workflow, also the one of the review, gets a red flag.
 
 This protects against mistakes, not against someone with write access: GitHub runs the workflow as the pull request changes it, so an edited workflow can skip this action and set the status itself. If that matters to you, also require a code owner review for `.github/workflows/`.
 

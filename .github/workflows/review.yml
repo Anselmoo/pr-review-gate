@@ -1,8 +1,10 @@
 name: Review
 
+# Reviews once when a pull request is ready. After more pushes, tick "Run the review again" in
+# its comment. To pay for a review of every push instead, add `synchronize` to the types.
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled, edited]
+    types: [opened, reopened, ready_for_review, labeled, edited]
   issue_comment:
     types: [created, edited]
   pull_request_review_comment:

@@ -106,12 +106,6 @@ def test_clear(ctx: Context) -> None:
     assert "Prompt to fix" not in body
 
 
-def test_hold(ctx: Context) -> None:
-    body = summary_comment(Review(SHA, hold="This changes `x.yml`"), ctx)
-    assert "## 🔴 A person has to check this pull request" in body
-    assert "This changes `x.yml`, then comment `/override` with a reason." in body
-
-
 def test_long_comment_keeps_the_essentials(ctx: Context) -> None:
     many = tuple(finding(id=f"{n:012x}", evidence=f"{n}" * 3000) for n in range(40))
     body = summary_comment(Review(SHA, findings=many, new=40), ctx)

@@ -40,8 +40,6 @@ class Settings:
     effort: str
     skip_authors: tuple[str, ...]
     agents: tuple[Agent, ...] = ()
-    workflow: str = ""
-    """Path of the workflow that runs the review."""
     show_cost: bool = False
     """Whether the summary comment names the cost, visibly and in its stored state."""
 
@@ -81,9 +79,8 @@ def review(pr: PullRequest, ctx: Context, pull: dict[str, Any], settings: Settin
     try:
         changes = Changes.between(pull["base"]["sha"], commit)
         if author in settings.skip_authors:
-            hold = _hold(settings, changes)
-            text = hold or f"Not reviewed: {author} is in skip_authors"
-            pr.set_gate(commit, "failure" if hold else "success", text, ctx.run_url)
+            text = f"Not reviewed: {author} is in skip_authors"
+            pr.set_gate(commit, "success", text, ctx.run_url)
             return True
         publish.start(pr, ctx, commit, len(changes.files))
         with TemporaryDirectory(prefix="pr-review-gate-") as temp:
@@ -174,15 +171,8 @@ def _examine(
     result = build_review(
         report, verdicts, source=source, previous=previous, models=models, cost=claude.spent
     )
-    flags = (*automatic(changes, skip=settings.workflow), *result.flags)
-    return settings.published(replace(result, hold=_hold(settings, changes), flags=flags))
-
-
-def _hold(settings: Settings, changes: Changes) -> str:
-    """Say why a person has to check these changes, or return nothing."""
-    if settings.workflow not in changes.files:
-        return ""
-    return f"This changes {settings.workflow}, which runs this review. A person has to check it"
+    flags = (*automatic(changes), *result.flags)
+    return settings.published(replace(result, flags=flags))
 
 
 def with_agent(report: Any, agent: Agent, answer: Any = None, *, missed: str = "") -> Any:

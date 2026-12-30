@@ -256,8 +256,6 @@ def _fix_prompt(blockers: list[Finding], commit: str, ctx: Context) -> str:
 
 def _headline(review: Review) -> str:
     blockers = len(review.blockers)
-    if not blockers and review.hold:
-        return "## 🔴 A person has to check this pull request"
     if not blockers:
         return "## 🟢 Nothing blocks this merge"
     known = len(review.findings) > review.new
@@ -303,9 +301,6 @@ def summary_comment(review: Review, ctx: Context) -> str:
     unplaced = [f for f in open_findings if not f.comment_url]
 
     essential = [MARKER, encode_state(review), _headline(review), _progress(review)]
-    essential.append(
-        f"{escape(review.hold)}, then comment `/override` with a reason." if review.hold else ""
-    )
     essential.append(_flags(review, ctx))
     essential.append(escape(review.summary) if open_findings else "")
     if open_findings:
