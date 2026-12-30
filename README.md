@@ -14,7 +14,7 @@ Choose how the action signs in to Claude:
 - **API key**, used only without a federation rule: the secret `ANTHROPIC_API_KEY`.
 - **Claude subscription**, likewise: the secret `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`.
 
-Then copy [`.github/workflows/review.yml`](.github/workflows/review.yml) and replace the ids with your own. It uses `@v1`, which moves with each release. Safer is the commit of a release, as in `Anselmoo/pr-review-gate@<commit>  # v1.0.0`: nobody can change it later, and Dependabot proposes the next one. If you sign in with an API key or a subscription, delete the four `anthropic_..._id` lines instead, because a federation rule wins over a stored key.
+Then copy [`.github/workflows/review.yml`](.github/workflows/review.yml) and replace the ids with your own. It names the commit of a release, as in `Anselmoo/pr-review-gate@<commit>  # v1.0.0`: nobody can change it later, and Dependabot can propose the next one. `@v1` is shorter and moves with each release. If you sign in with an API key or a subscription, delete the four `anthropic_..._id` lines instead, because a federation rule wins over a stored key.
 
 Rules for the reviewer go into `REVIEW.md` at the top of the repository. They are read from the target branch, so a pull request cannot change its own rules.
 
@@ -48,7 +48,7 @@ Keep `verify_model` at least as strong as `model`, because it decides which find
 
 ### Version of Claude Code
 
-The action installs the version in [`claude-code/`](claude-code/package.json), with the checksums of its lock file. Dependabot proposes new versions, and CI checks that files of a pull request still cannot steer the new one. A maintainer then starts the workflow `Release` by hand, which moves `v1` to `main`.
+The action installs the version in [`claude-code/`](claude-code/package.json), with the checksums of its lock file. Dependabot proposes new versions, and CI checks that files of a pull request still cannot steer the new one. A maintainer then publishes a release such as `v1.0.1`. Dependabot proposes it to repositories that name a commit, and the workflow `Release` moves `v1` to it.
 
 `latest` skips that check, and a new version can then change or break your reviews at any time.
 
