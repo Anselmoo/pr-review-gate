@@ -1,0 +1,59 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "findings", "flags", "previous", "checked", "not_checked"],
+  "properties": {
+    "summary": {"type": "string"},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "check", "severity", "title", "trigger", "effect", "proof", "evidence", "fix"],
+        "properties": {
+          "path": {"type": "string"},
+          "line": {"type": "integer"},
+          "end_line": {"type": "integer", "description": "Last affected line, if more than one."},
+          "check": {"type": "string", "enum": ["correctness", "error-path", "input-edges", "fix-works", "parity", "matching", "test-realism", "security", "docs-truth", "repo-rule"]},
+          "severity": {"type": "string", "enum": ["must", "should", "could"]},
+          "title": {"type": "string"},
+          "trigger": {"type": "string"},
+          "effect": {"type": "string"},
+          "proof": {"type": "string", "enum": ["reproduced", "code_path", "none"]},
+          "evidence": {"type": "string"},
+          "fix": {"type": "string"},
+          "fix_code": {"type": "string", "description": "Exact replacement for the lines from line to end_line, with their indentation. Leave it out if the fix needs changes elsewhere."}
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "path", "line", "note"],
+        "properties": {
+          "kind": {"type": "string", "enum": ["guard-removed", "access", "irreversible", "hidden-change"]},
+          "path": {"type": "string"},
+          "line": {"type": "integer"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "previous": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "fixed"],
+        "properties": {
+          "id": {"type": "string"},
+          "fixed": {"type": "boolean"},
+          "line": {"type": "integer"}
+        }
+      }
+    },
+    "checked": {"type": "array", "items": {"type": "string"}},
+    "not_checked": {"type": "array", "items": {"type": "string"}}
+  }
+}

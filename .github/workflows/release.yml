@@ -1,0 +1,16 @@
+name: Release
+
+# Start it by hand: the repositories that use @v1 get what is on main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - run: git tag --force v1 && git push --force origin v1

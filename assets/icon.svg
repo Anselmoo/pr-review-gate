@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PR Review Gate">
+  <title>PR Review Gate</title>
+  <rect width="512" height="512" rx="112" fill="#1a7f37"/>
+  <path d="M116 216 214 314 396 114" fill="none" stroke="#ffffff" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M270.500 252 294 226M330 186.500 353.500 160.500" stroke="#1a7f37" stroke-width="74"/>
+  <path d="M96 408H416" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="214" cy="408" r="36" fill="#1a7f37" stroke="#ffffff" stroke-width="30"/>
+</svg>

@@ -1,0 +1,111 @@
+name: PR Review Gate
+description: Evidence-based pull request review with Claude, one clear comment and a merge gate
+author: Anselm Hahn
+
+branding:
+  icon: git-pull-request
+  color: green
+
+inputs:
+  claude_code_oauth_token:
+    description: Token from `claude setup-token`, for a Claude subscription. Not used with a federation rule.
+    default: ""
+  anthropic_api_key:
+    description: Key for the Claude API. Not used with a federation rule.
+    default: ""
+  anthropic_federation_rule_id:
+    description: "Rule (fdrl_...) for workload identity federation, which needs no stored key. The job needs `id-token: write`."
+    default: ""
+  anthropic_organization_id:
+    description: Organization id for workload identity federation.
+    default: ""
+  anthropic_service_account_id:
+    description: Service account (svac_...) for workload identity federation. Optional.
+    default: ""
+  anthropic_workspace_id:
+    description: Workspace (wrkspc_...), only if the federation rule covers several.
+    default: ""
+  github_token:
+    description: Token that posts the comments and the gate.
+    default: ${{ github.token }}
+  bot:
+    description: Login of the account that github_token belongs to. Change it if you use a GitHub App.
+    default: github-actions[bot]
+  model:
+    description: "Model that searches for findings: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6, claude-fable-5-2 or another Claude model."
+    default: claude-sonnet-5-6
+  verify_model:
+    description: Model that tries to refute the red and orange findings, and that checks disputes.
+    default: claude-opus-5-6
+  second_opinion:
+    description: "When a second model searches on its own: never, label (with the label second-opinion) or always."
+    default: label
+  second_model:
+    description: Model for the second opinion.
+    default: claude-opus-5-6
+  agents:
+    description: "Agents of your repository, from .claude/agents on the target branch, that review as well. One per line, `name` or `name: path, path` to ask it only if such a file changes."
+    default: ""
+  effort:
+    description: "How thoroughly the models work: low, medium, high, xhigh or max."
+    default: high
+  max_budget_usd:
+    description: Limit for one review in US dollars, over all models. It uses API prices, also with a subscription.
+    default: "2"
+  show_cost:
+    description: Whether the summary comment names the cost of the review, true or false. Everybody who sees the pull request sees it.
+    default: "false"
+  skip_authors:
+    description: Comma-separated logins whose pull requests pass without a review.
+    default: dependabot[bot],renovate[bot]
+  claude_code_version:
+    description: Another version of Claude Code than the tested one, for example latest.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install Claude Code
+      shell: bash
+      env:
+        VERSION: ${{ inputs.claude_code_version }}
+        FILES: ${{ github.action_path }}/claude-code
+      run: |
+        # Not in the checkout, whose .npmrc comes from the pull request.
+        mkdir -p "$RUNNER_TEMP/pr-review-gate" && cd "$RUNNER_TEMP/pr-review-gate"
+        if [ -n "$VERSION" ]; then
+          npm install --silent --no-audit --no-fund --prefix . "@anthropic-ai/claude-code@$VERSION"
+        else
+          cp "$FILES"/package.json "$FILES"/package-lock.json .
+          npm ci --silent --no-audit --no-fund
+        fi
+
+    - name: Review
+      shell: bash
+      env:
+        # Keeps Python from importing modules out of the checkout.
+        PYTHONSAFEPATH: "1"
+        PYTHONPATH: ${{ github.action_path }}/src
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic_api_key }}
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude_code_oauth_token }}
+        ANTHROPIC_FEDERATION_RULE_ID: ${{ inputs.anthropic_federation_rule_id }}
+        ANTHROPIC_ORGANIZATION_ID: ${{ inputs.anthropic_organization_id }}
+        ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ inputs.anthropic_service_account_id }}
+        ANTHROPIC_WORKSPACE_ID: ${{ inputs.anthropic_workspace_id }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        REVIEW_BOT: ${{ inputs.bot }}
+        REVIEW_MODEL: ${{ inputs.model }}
+        REVIEW_VERIFY_MODEL: ${{ inputs.verify_model }}
+        REVIEW_SECOND_OPINION: ${{ inputs.second_opinion }}
+        REVIEW_SECOND_MODEL: ${{ inputs.second_model }}
+        REVIEW_AGENTS: ${{ inputs.agents }}
+        REVIEW_EFFORT: ${{ inputs.effort }}
+        REVIEW_MAX_BUDGET_USD: ${{ inputs.max_budget_usd }}
+        REVIEW_SHOW_COST: ${{ inputs.show_cost }}
+        REVIEW_SKIP_AUTHORS: ${{ inputs.skip_authors }}
+      run: |
+        python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || {
+          echo "::error::PR Review Gate needs Python 3.12 or later"
+          exit 1
+        }
+        PATH="$RUNNER_TEMP/pr-review-gate/node_modules/.bin:$PATH" python3 -m pr_review_gate

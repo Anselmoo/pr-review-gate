@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdicts"],
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "outcome", "reason"],
+        "properties": {
+          "id": {"type": "string"},
+          "outcome": {"type": "string", "enum": ["confirmed", "adjusted", "refuted", "unclear"]},
+          "severity": {"type": "string", "enum": ["must", "should", "could"]},
+          "reason": {"type": "string"},
+          "fix_ok": {"type": "boolean", "description": "False if fix_code does not solve the problem exactly."}
+        }
+      }
+    }
+  }
+}

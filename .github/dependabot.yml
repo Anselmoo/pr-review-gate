@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # The Claude Code that the action installs. CI checks a new version before you merge it.
+  - package-ecosystem: npm
+    directory: /claude-code
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      development:
+        patterns: ["*"]
