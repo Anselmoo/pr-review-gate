@@ -33,7 +33,7 @@ def test_review_step_sets_every_variable_the_code_reads() -> None:
 def test_workflows_name_actions_by_commit() -> None:
     # A tag can be moved to other code later. The version comment is what Dependabot updates.
     for workflow in (ROOT / ".github/workflows").glob("*.yml"):
-        for used in re.findall(r"uses: (.+)", workflow.read_text(encoding="utf-8")):
+        for used in re.findall(r"(?m)^[ -]*uses: (.+)", workflow.read_text(encoding="utf-8")):
             assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}  # v[\d.]+", used), (
                 f"{workflow.name}: {used}"
             )
