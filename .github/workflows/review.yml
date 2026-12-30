@@ -34,7 +34,6 @@ jobs:
       queue: max  # so that no command gets lost
     permissions:
       contents: read
-      id-token: write  # to sign in to Claude without a stored key
       issues: write
       pull-requests: write
       statuses: write
@@ -44,15 +43,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # A released version, so that a change to the action does not review itself.
-      - uses: Anselmoo/pr-review-gate@b4d2b6351a6710b7fe1c38303e666e068309f3ea  # v1.0.0
+      - uses: Anselmoo/pr-review-gate@5820b4d8d103d5c958155b92b5fcc74e660eb4bb  # v1.1.0
         with:
           agents: |
             contract-auditor: src/pr_review_gate/prompts/*, src/pr_review_gate/schemas/*, src/pr_review_gate/models.py, src/pr_review_gate/policy.py, src/pr_review_gate/review.py
-          # Identifiers, not secrets: the rule accepts only runs of this repository.
-          anthropic_federation_rule_id: fdrl_014qRJX63KcYeMSx3U9L4dDq
-          anthropic_organization_id: 7e451d98-7330-446d-b7f7-775e4d786c28
-          anthropic_service_account_id: svac_01FgTXZPvsvHykBrb2vaVnBe
-          anthropic_workspace_id: wrkspc_01NFcKNRA3vdyVNSTLHTeD92
-          # Used only without the rule above.
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
