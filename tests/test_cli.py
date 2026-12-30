@@ -312,6 +312,12 @@ def test_superseded_commit_is_not_reviewed(world: World) -> None:
     assert world.hub.statuses == []
 
 
+def test_a_push_before_the_first_review_does_not_prevent_it(world: World) -> None:
+    old = world.hub.pull | {"head": {"sha": SHA}}
+    assert world.push(report(), action="opened", pull_request=old) == 0
+    assert world.gate[0] == "success"
+
+
 def test_a_finding_is_fixed_only_if_both_searches_say_so() -> None:
     def fixed(*answers: list[dict[str, Any]]) -> list[bool]:
         joined = combine(*(report(previous=answer) for answer in answers))

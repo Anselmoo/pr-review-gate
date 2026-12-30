@@ -99,7 +99,9 @@ def main() -> int:
             print("::notice::A new title or description does not start a review.")
             return 0
         pull = pr.data()
-        if pull["head"]["sha"] != event["pull_request"]["head"]["sha"]:
+        outdated = pull["head"]["sha"] != event["pull_request"]["head"]["sha"]
+        # After the other events no further run may follow, so they review the newer commit.
+        if outdated and event["action"] == "synchronize":
             print("::notice::There is a newer commit, which gets its own review.")
             return 0
         # A pull request opened with the label sends two events for the same commit.

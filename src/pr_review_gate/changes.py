@@ -23,7 +23,9 @@ def _git(*args: str, env: dict[str, str] | None = None) -> str:
     )
     if done.returncode:
         print(done.stderr.decode(errors="replace")[-2000:])
-        raise ChangesError("the commits are not in the checkout, which needs `fetch-depth: 0`")
+        raise ChangesError(
+            "the commits are not in the checkout. It needs `fetch-depth: 0`, or a push arrived after it"
+        )
     return done.stdout.decode(errors="replace")
 
 

@@ -33,7 +33,7 @@ Rules for the reviewer go into `REVIEW.md` at the top of the repository. They ar
 
 To make the gate binding, require the status `review-gate` in the branch rules. Drafts and pull requests from forks are not reviewed.
 
-The workflow reviews a pull request once, when it is ready. After more pushes, tick "Run the review again" in the comment. If the gate is binding, GitHub waits for that, because a status belongs to one commit. To review every push instead, add `synchronize` to the `types` of `pull_request`.
+The workflow reviews a pull request once, when it is ready. After more pushes, tick "Run the review again" in the comment. If the gate is binding, GitHub waits for that, because a status belongs to one commit. Pull requests of `skip_authors` pass again after every push. If you change that input, change the names in the condition of the workflow too. To review every push instead, remove the line with `synchronize` from that condition.
 
 ### Models
 
@@ -95,7 +95,7 @@ The answers have a fixed shape, given in [`findings.json`](src/pr_review_gate/sc
 
 ## Trust
 
-The model has no shell, no network tools and no GitHub token. It reads a copy of the files without `.git`, and no settings or hooks from the pull request are loaded. A pull request that changes a workflow, also the one of the review, gets a red flag.
+The model has no shell, no network tools and no GitHub token. It reads a copy of the files without `.git`, and no settings or hooks from the pull request are loaded. A reviewed pull request that changes a workflow, also the one of the review, gets a red flag. Pull requests of `skip_authors` and from forks are not reviewed, so they get none.
 
 This protects against mistakes, not against someone with write access: GitHub runs the workflow as the pull request changes it, so an edited workflow can skip this action and set the status itself. If that matters to you, also require a code owner review for `.github/workflows/`.
 

@@ -77,11 +77,11 @@ def review(pr: PullRequest, ctx: Context, pull: dict[str, Any], settings: Settin
             pr.set_gate(commit, "error", text, ctx.run_url)
         return True
     try:
-        changes = Changes.between(pull["base"]["sha"], commit)
         if author in settings.skip_authors:
             text = f"Not reviewed: {author} is in skip_authors"
             pr.set_gate(commit, "success", text, ctx.run_url)
             return True
+        changes = Changes.between(pull["base"]["sha"], commit)
         publish.start(pr, ctx, commit, len(changes.files))
         with TemporaryDirectory(prefix="pr-review-gate-") as temp:
             result = _examine(pr, pull, settings, changes, Path(temp) / "repo")
