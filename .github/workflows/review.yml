@@ -39,7 +39,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # A released version, so that a change to the action does not review itself.
-      - uses: Anselmoo/pr-review-gate@v1
+      - uses: Anselmoo/pr-review-gate@b4d2b6351a6710b7fe1c38303e666e068309f3ea  # v1.0.0
         with:
           agents: |
             contract-auditor: src/pr_review_gate/prompts/*, src/pr_review_gate/schemas/*, src/pr_review_gate/models.py, src/pr_review_gate/policy.py, src/pr_review_gate/review.py
