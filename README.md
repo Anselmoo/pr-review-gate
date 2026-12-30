@@ -10,11 +10,11 @@ A GitHub Action that reviews pull requests with Claude and answers one question 
 
 Choose how the action signs in to Claude:
 
-- **Workload identity (recommended, no stored key):** in the Claude Console, [connect a workload](https://platform.claude.com/keys/workload-identity) of the type GitHub Actions, with the audience `https://api.anthropic.com`. Put the ids of the rule, the organization, the service account and the workspace into the workflow. They are not secrets. The rule must allow pull request events, not only pushes. Match the claims `repository` and `repository_owner_id`, as the wizard does. Billed as API usage.
+- **Workload identity (recommended, no stored key):** in the Claude Console, [connect a workload](https://platform.claude.com/keys/workload-identity) of the type GitHub Actions, with the audience `https://api.anthropic.com`. Save its ids as the secrets `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID` and `ANTHROPIC_WORKSPACE_ID`. The rule must allow pull request events, not only pushes. Match the claims `repository` and `repository_owner_id`, as the wizard does. Billed as API usage.
 - **API key**, used only without a federation rule: the secret `ANTHROPIC_API_KEY`.
 - **Claude subscription**, likewise: the secret `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token`.
 
-Then copy [`.github/workflows/review.yml`](.github/workflows/review.yml) and replace the ids with your own. It names the commit of a release, as in `Anselmoo/pr-review-gate@<commit>  # v1.0.0`: nobody can change it later, and Dependabot can propose the next one. `@v1` is shorter and moves with each release. If you sign in with an API key or a subscription, delete the four `anthropic_..._id` lines instead, because a federation rule wins over a stored key.
+Then copy [`.github/workflows/review.yml`](.github/workflows/review.yml) and adapt or delete `agents`. It reads all of these secrets and names the commit of a release, as in `Anselmoo/pr-review-gate@<commit>  # v1.0.0`: nobody can change it later, and Dependabot can propose the next one. `@v1` is shorter and moves with each release. A federation rule wins over a stored key.
 
 Rules for the reviewer go into `REVIEW.md` at the top of the repository. They are read from the target branch, so a pull request cannot change its own rules.
 
