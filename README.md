@@ -48,7 +48,7 @@ Keep `verify_model` at least as strong as `model`, because it decides which find
 
 ### Version of Claude Code
 
-The action installs the version in [`claude-code/`](claude-code/package.json), with the checksums of its lock file. Dependabot proposes new versions, and CI checks that files of a pull request still cannot steer the new one. A maintainer then starts the workflow `Release` by hand, which moves `v1` to `main`.
+The action installs the version in [`claude-code/`](claude-code/package.json), with the checksums of its lock file. Dependabot proposes new versions, and CI checks that files of a pull request still cannot steer the new one. A maintainer then publishes a release such as `v1.0.1`. Dependabot proposes it to repositories that name a commit, and the workflow `Release` moves `v1` to it.
 
 `latest` skips that check, and a new version can then change or break your reviews at any time.
 
