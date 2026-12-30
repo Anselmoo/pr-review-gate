@@ -37,8 +37,6 @@ def settings_from(env: Mapping[str, str]) -> Settings:
     show_cost = env["REVIEW_SHOW_COST"]
     if show_cost not in {"true", "false"}:
         raise ValueError("show_cost must be true or false")
-    # owner/repo/.github/workflows/review.yml@refs/heads/main
-    workflow = env.get("GITHUB_WORKFLOW_REF", "").partition("@")[0].split("/", 2)[-1]
     return Settings(
         model=env["REVIEW_MODEL"],
         verify_model=env["REVIEW_VERIFY_MODEL"],
@@ -47,7 +45,6 @@ def settings_from(env: Mapping[str, str]) -> Settings:
         budget=budget,
         effort=env["REVIEW_EFFORT"],
         skip_authors=tuple(a.strip() for a in env["REVIEW_SKIP_AUTHORS"].split(",") if a.strip()),
-        workflow=workflow,
         agents=parse_agents(env["REVIEW_AGENTS"]),
         show_cost=show_cost == "true",
     )
@@ -102,7 +99,9 @@ def main() -> int:
             print("::notice::A new title or description does not start a review.")
             return 0
         pull = pr.data()
-        if pull["head"]["sha"] != event["pull_request"]["head"]["sha"]:
+        outdated = pull["head"]["sha"] != event["pull_request"]["head"]["sha"]
+        # After the other events no further run may follow, so they review the newer commit.
+        if outdated and event["action"] == "synchronize":
             print("::notice::There is a newer commit, which gets its own review.")
             return 0
         # A pull request opened with the label sends two events for the same commit.

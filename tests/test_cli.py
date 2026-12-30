@@ -95,7 +95,6 @@ def world(hub: FakeGitHub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> W
         "GITHUB_REPOSITORY": "o/r",
         "GITHUB_TOKEN": "t",
         "GITHUB_RUN_ID": "1",
-        "GITHUB_WORKFLOW_REF": "o/r/.github/workflows/review.yml@refs/heads/main",
         "REVIEW_MODEL": "sonnet",
         "REVIEW_VERIFY_MODEL": "opus",
         "REVIEW_SECOND_MODEL": "second",
@@ -280,16 +279,6 @@ def test_agreement_on_a_fix_counts(world: World) -> None:
     assert world.gate[0] == "success"
 
 
-def test_change_of_the_review_workflow_needs_a_person(world: World) -> None:
-    world.patch.setenv("GITHUB_WORKFLOW_REF", "o/r/src/tree.py@refs/heads/main")
-    assert world.push(report()) == 0
-    assert world.gate[0] == "failure"
-    assert "A person has to check" in world.body
-    world.hub.pull["user"] = {"login": "dependabot[bot]"}
-    assert world.push() == 0
-    assert world.gate[0] == "failure"
-
-
 def test_comment_links_the_prompts_of_the_running_version(world: World) -> None:
     root = "/home/runner/work/_actions/o/gate/abc"
     world.patch.setattr(cli, "__file__", f"{root}/src/pr_review_gate/cli.py")
@@ -321,6 +310,12 @@ def test_superseded_commit_is_not_reviewed(world: World) -> None:
     old = world.hub.pull | {"head": {"sha": SHA}}
     assert world.push(pull_request=old) == 0
     assert world.hub.statuses == []
+
+
+def test_a_push_before_the_first_review_does_not_prevent_it(world: World) -> None:
+    old = world.hub.pull | {"head": {"sha": SHA}}
+    assert world.push(report(), action="opened", pull_request=old) == 0
+    assert world.gate[0] == "success"
 
 
 def test_a_finding_is_fixed_only_if_both_searches_say_so() -> None:

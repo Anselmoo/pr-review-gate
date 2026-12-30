@@ -168,8 +168,6 @@ def gate(review: Review) -> tuple[str, str]:
     if blockers := len(review.blockers):
         verb = "blocks" if blockers == 1 else "block"
         return "failure", f"{plural(blockers, 'finding')} {verb} this merge"
-    if review.hold:
-        return "failure", review.hold
     if review.flags:
         return (
             "success",

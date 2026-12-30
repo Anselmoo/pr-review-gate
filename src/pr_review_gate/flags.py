@@ -43,16 +43,13 @@ def _changed_lines(diff: str) -> Iterable[tuple[str, str]]:
             yield path, line
 
 
-def automatic(changes: Changes, skip: str = "") -> list[Flag]:
-    """Return the flags for *changes*. *skip* names a file that is reported elsewhere."""
+def automatic(changes: Changes) -> list[Flag]:
+    """Return the flags for *changes*."""
     runs = [
         path
         for path in changes.files
-        if path != skip
-        and (
-            path.startswith(".github/workflows/")
-            or path.rsplit("/", 1)[-1] in {"action.yml", "action.yaml"}
-        )
+        if path.startswith(".github/workflows/")
+        or path.rsplit("/", 1)[-1] in {"action.yml", "action.yaml"}
     ]
     flags = [Flag(FlagKind.AUTOMATION, runs[0], 0, _listed(runs))] if runs else []
 

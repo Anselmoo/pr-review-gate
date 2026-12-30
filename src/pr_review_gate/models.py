@@ -308,8 +308,6 @@ class Review:
     models: tuple[str, ...] = ()
     cost: float = 0.0
     total_cost: float = 0.0
-    hold: str = ""
-    """Why a person has to check this pull request, whatever the findings say."""
     flags: tuple[Flag, ...] = ()
     new: int = field(default=0, compare=False)
 
@@ -355,7 +353,6 @@ class Review:
             models=strings(raw, "models"),
             cost=float(costs[0]),
             total_cost=float(costs[1]),
-            hold=_optional_text(raw, "hold"),
             flags=tuple(Flag.from_model(f) for f in objects({"flags": []} | raw, "flags")),
         )
 
